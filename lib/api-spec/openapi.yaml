@@ -1,0 +1,406 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.0.1
+servers:
+  - url: /api
+
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /bot/stats:
+    get:
+      operationId: getBotStats
+      summary: Dashboard statistics
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStats"
+
+  /bot/status:
+    get:
+      operationId: getBotStatus
+      summary: Bot process status
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+
+  /bot/restart:
+    post:
+      operationId: restartBot
+      summary: Restart the bot process
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+
+  /bot/logs:
+    get:
+      operationId: listBotLogs
+      summary: Paginated bot logs
+      parameters:
+        - name: page
+          in: query
+          schema: { type: number, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: number, default: 50 }
+        - name: event_type
+          in: query
+          schema: { type: ["string", "null"] }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogsPage"
+
+  /bot/users:
+    get:
+      operationId: listBotUsers
+      summary: Paginated user list
+      parameters:
+        - name: page
+          in: query
+          schema: { type: number, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: number, default: 50 }
+        - name: status
+          in: query
+          schema: { type: ["string", "null"] }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsersPage"
+
+  /bot/users/{userId}/ban:
+    post:
+      operationId: banBotUser
+      summary: Ban a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: number }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BanInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotUser"
+    delete:
+      operationId: unbanBotUser
+      summary: Unban a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: number }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotUser"
+
+  /bot/users/{userId}/warns:
+    delete:
+      operationId: clearBotUserWarns
+      summary: Clear all warns for a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: number }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotUser"
+
+  /bot/blacklist:
+    get:
+      operationId: listBotBlacklist
+      summary: Paginated blacklist
+      parameters:
+        - name: page
+          in: query
+          schema: { type: number, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: number, default: 50 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlacklistPage"
+    post:
+      operationId: addBotBlacklistItem
+      summary: Add phrase to blacklist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlacklistInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlacklistItem"
+
+  /bot/blacklist/{id}:
+    delete:
+      operationId: deleteBotBlacklistItem
+      summary: Remove a phrase from blacklist
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: number }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /bot/admins:
+    get:
+      operationId: listBotAdmins
+      summary: List bot admins
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BotAdmin"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    BotStats:
+      type: object
+      required: [totalUsers, activeBans, totalWarns, totalLogs, aiRequests, recentViolations, topEventTypes]
+      properties:
+        totalUsers:
+          type: number
+        activeBans:
+          type: number
+        totalWarns:
+          type: number
+        totalLogs:
+          type: number
+        aiRequests:
+          type: number
+        recentViolations:
+          type: number
+        topEventTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventTypeStat"
+
+    EventTypeStat:
+      type: object
+      required: [event_type, count]
+      properties:
+        event_type:
+          type: string
+        count:
+          type: number
+
+    BotStatus:
+      type: object
+      required: [running, pid, uptime]
+      properties:
+        running:
+          type: boolean
+        pid:
+          type: ["number", "null"]
+        uptime:
+          type: ["number", "null"]
+
+    BotLog:
+      type: object
+      required: [id, event_type, created_at]
+      properties:
+        id:
+          type: number
+        event_type:
+          type: string
+        user_id:
+          type: ["number", "null"]
+        message:
+          type: ["string", "null"]
+        created_at:
+          type: string
+
+    LogsPage:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BotLog"
+        total:
+          type: number
+        page:
+          type: number
+        limit:
+          type: number
+
+    BotUser:
+      type: object
+      required: [id, status, warn_count, is_banned, created_at]
+      properties:
+        id:
+          type: number
+        username:
+          type: ["string", "null"]
+        full_name:
+          type: ["string", "null"]
+        status:
+          type: string
+        warn_count:
+          type: number
+        is_banned:
+          type: boolean
+        created_at:
+          type: string
+
+    UsersPage:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BotUser"
+        total:
+          type: number
+        page:
+          type: number
+        limit:
+          type: number
+
+    BanInput:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+        hours:
+          type: number
+
+    BlacklistItem:
+      type: object
+      required: [id, phrase, created_at]
+      properties:
+        id:
+          type: number
+        phrase:
+          type: string
+        added_by:
+          type: ["number", "null"]
+        created_at:
+          type: string
+
+    BlacklistPage:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlacklistItem"
+        total:
+          type: number
+        page:
+          type: number
+        limit:
+          type: number
+
+    BlacklistInput:
+      type: object
+      required: [phrase]
+      properties:
+        phrase:
+          type: string
+
+    DeleteResult:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+
+    BotAdmin:
+      type: object
+      required: [id, user_id, role, is_active, created_at]
+      properties:
+        id:
+          type: number
+        user_id:
+          type: number
+        username:
+          type: ["string", "null"]
+        full_name:
+          type: ["string", "null"]
+        role:
+          type: string
+        is_active:
+          type: boolean
+        added_by:
+          type: ["number", "null"]
+        created_at:
+          type: string

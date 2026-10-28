@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/bot-admin/"
+title = "Bot Admin Panel"
+description = "Web admin panel for the Telegram bot. Provides a dashboard with stats, log viewer, user management (ban/unban/warn), blacklist editor, and admin list. Connects to the bot's SQLite database via the shared API server."
+version = "1.0.0"
+id = "artifacts/bot-admin"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/bot-admin/" ]
+localPort = 24886
+
+[services.development]
+run = "pnpm --filter @workspace/bot-admin run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/bot-admin", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/bot-admin/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24886"
+BASE_PATH = "/bot-admin/"

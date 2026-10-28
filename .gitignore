@@ -1,72 +1,52 @@
-# Reports
-ОТЧЕТ_О_РАБОТОСПОСОБНОСТИ.md
+# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+# compiled output
+dist
+tmp
+out-tsc
+*.tsbuildinfo
+.expo
+.expo-shared
 
-# Virtual environments
-venv/
-ENV/
-env/
-.venv
+# dependencies
+node_modules
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
 
-# Environment variables
-.env
-.env.local
-# .env files in any subdirectory
-**/.env
-app/.env
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
 
-# Database
-*.db
-*.sqlite
-*.sqlite3
-app.db
+# misc
+/.sass-cache
+/connect.lock
+/coverage
+/libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+/typings
 
-# Docker data directory
-data/
-
-# Logs
-*.log
-
-# Exported logs (Excel files)
-logs_export_*.xlsx
-
-# OS
+# System Files
 .DS_Store
 Thumbs.db
 
-# Temporary scripts (для отладки, не нужны в репозитории)
-check_bot_id.py
-check_and_fix_bot.py
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md
 
-# Backup files
-*.bak
-*.backup
-*~
+# Replit
+.cache/
+.local/
+
+# Private AI prompt texts (keep service code tracked).
+/I_am_an-engineer/private_config/
